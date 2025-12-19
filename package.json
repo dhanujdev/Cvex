@@ -2,17 +2,31 @@
   "name": "openai-apps-minimal-nextjs",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start"
   },
   "dependencies": {
+    "@codemirror/language": "^6.11.3",
+    "@codemirror/legacy-modes": "^6.5.2",
     "@modelcontextprotocol/sdk": "^1.20.0",
+    "@prisma/client": "^5.22.0",
+    "@types/fs-extra": "^11.0.4",
+    "@types/uuid": "^11.0.0",
+    "@uiw/react-codemirror": "^4.25.4",
+    "dotenv": "^17.2.3",
+    "fastmcp": "^3.25.4",
+    "fs-extra": "^11.3.3",
     "mcp-handler": "^1.0.2",
     "next": "15.5.7",
+    "pdfjs-dist": "4.4.168",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "react-pdf": "^9.1.1",
+    "react-split": "^2.0.14",
+    "uuid": "^13.0.0",
     "zod": "3.24.2"
   },
   "devDependencies": {
@@ -20,7 +34,9 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "prisma": "^5.22.0",
     "tailwindcss": "^4",
+    "tsx": "^4.21.0",
     "typescript": "^5"
   },
   "packageManager": "pnpm@10.14.0+sha512.ad27a79641b49c3e481a16a805baa71817a04bbe06a38d17e60e2eaee83f6a146c6a688125f5792e48dd5ba30e7da52a5cda4c3992b9ccf333f9ce223af84748"

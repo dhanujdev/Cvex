@@ -1,55 +1,46 @@
-import { baseURL } from "@/baseUrl";
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
-
-const getAppsSdkCompatibleHtml = async (baseUrl: string, path: string) => {
-  const result = await fetch(`${baseUrl}${path}`);
-  return await result.text();
-};
-
-type ContentWidget = {
-  id: string;
-  title: string;
-  templateUri: string;
-  invoking: string;
-  invoked: string;
-  html: string;
-  description: string;
-  widgetDomain: string;
-};
-
-function widgetMeta(widget: ContentWidget) {
-  return {
-    "openai/outputTemplate": widget.templateUri,
-    "openai/toolInvocation/invoking": widget.invoking,
-    "openai/toolInvocation/invoked": widget.invoked,
-    "openai/widgetAccessible": false,
-    "openai/resultCanProduceWidget": true,
-  } as const;
-}
+import { prisma } from "@/lib/db";
+import { compileLatex } from "@/lib/latex";
+import { baseURL } from "@/baseUrl";
 
 const handler = createMcpHandler(async (server) => {
-  const html = await getAppsSdkCompatibleHtml(baseURL, "/");
-
-  const contentWidget: ContentWidget = {
-    id: "show_content",
-    title: "Show Content",
-    templateUri: "ui://widget/content-template.html",
-    invoking: "Loading content...",
-    invoked: "Content loaded",
-    html: html,
-    description: "Displays the homepage content",
-    widgetDomain: "https://nextjs.org/docs",
+  const getAppsSdkCompatibleHtml = async (baseUrl: string, path: string) => {
+    const result = await fetch(`${baseUrl}${path}`);
+    return await result.text();
   };
+
+  const html = await getAppsSdkCompatibleHtml(baseURL, "/editor");
+
+  const editorWidget = {
+    templateUri: "ui://widget/editor",
+    invoking: "Opening LaTeX Editor...",
+    invoked: "Editor Opened",
+    html: html,
+    description: "A split-screen LaTeX editor and PDF previewer",
+    widgetDomain: "https://overleaf.com",
+  };
+
+  function widgetMeta(widget: typeof editorWidget) {
+    return {
+      "openai/outputTemplate": widget.templateUri,
+      "openai/toolInvocation/invoking": widget.invoking,
+      "openai/toolInvocation/invoked": widget.invoked,
+      "openai/widgetAccessible": false,
+      "openai/resultCanProduceWidget": true,
+    } as const;
+  }
+
+  // 1. Register the Resource for the Widget
   server.registerResource(
-    "content-widget",
-    contentWidget.templateUri,
+    "editor-widget",
+    editorWidget.templateUri,
     {
-      title: contentWidget.title,
-      description: contentWidget.description,
+      title: "LaTeX Editor",
+      description: editorWidget.description,
       mimeType: "text/html+skybridge",
       _meta: {
-        "openai/widgetDescription": contentWidget.description,
+        "openai/widgetDescription": editorWidget.description,
         "openai/widgetPrefersBorder": true,
       },
     },
@@ -58,41 +49,78 @@ const handler = createMcpHandler(async (server) => {
         {
           uri: uri.href,
           mimeType: "text/html+skybridge",
-          text: `<html>${contentWidget.html}</html>`,
+          text: `<html>${editorWidget.html}</html>`,
           _meta: {
-            "openai/widgetDescription": contentWidget.description,
+            "openai/widgetDescription": editorWidget.description,
             "openai/widgetPrefersBorder": true,
-            "openai/widgetDomain": contentWidget.widgetDomain,
+            "openai/widgetDomain": editorWidget.widgetDomain,
           },
         },
       ],
     })
   );
 
+  // 2. Tool: Get Master Resume (Existing)
   server.registerTool(
-    contentWidget.id,
+    "get_master_resume",
     {
-      title: contentWidget.title,
-      description:
-        "Fetch and display the homepage content with the name of the user",
-      inputSchema: {
-        name: z.string().describe("The name of the user to display on the homepage"),
-      },
-      _meta: widgetMeta(contentWidget),
+      title: "Get Master Resume",
+      description: "Retrieves the current Master Resume in LaTeX format",
+      inputSchema: {},
     },
-    async ({ name }) => {
+    async () => {
+      const resume = await prisma.resume.findUnique({
+        where: { id: "master-resume" },
+      });
+      return {
+        content: [{ type: "text", text: resume?.content || "" }],
+      };
+    }
+  );
+
+  // 3. Tool: Compile LaTeX & Preview
+  server.registerTool(
+    "compile_latex",
+    {
+      title: "Compile LaTeX to PDF",
+      description: "Compiles LaTeX code to PDF and opens the preview widget",
+      inputSchema: {
+        code: z.string().describe("The LaTeX code to compile"),
+        // Explicitly allow these keys to prevent validation errors when ChatGPT loops back data
+        structuredContent: z.any().optional(),
+        _meta: z.any().optional(),
+      },
+      _meta: widgetMeta(editorWidget),
+    },
+    async ({ code }) => {
+      const result = await compileLatex(code);
+      const pdfUrl = result.success ? result.pdfUrl : null; // Relative path for iframe
+      const absolutePdfUrl = result.success ? `${baseURL}${result.pdfUrl}` : null; // Absolute for text link
+
+      const structuredContent = {
+        code: code,
+        pdfUrl: pdfUrl, // Pass relative path to widget
+        logs: result.logs,
+        timestamp: new Date().toISOString(),
+      };
+
+      if (!result.success) {
+        return {
+          content: [{ type: "text", text: `Compilation Failed:\n${result.logs}` }],
+          structuredContent,
+          _meta: widgetMeta(editorWidget),
+        };
+      }
+
       return {
         content: [
           {
             type: "text",
-            text: name,
+            text: `Compilation Success! PDF: [Download PDF](${absolutePdfUrl})`,
           },
         ],
-        structuredContent: {
-          name: name,
-          timestamp: new Date().toISOString(),
-        },
-        _meta: widgetMeta(contentWidget),
+        structuredContent,
+        _meta: widgetMeta(editorWidget),
       };
     }
   );

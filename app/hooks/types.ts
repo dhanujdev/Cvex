@@ -72,7 +72,7 @@ export type RequestDisplayMode = (args: { mode: DisplayMode }) => Promise<{
 }>;
 
 export type CallToolResponse = {
-  result: string;
+  result: any;
 };
 
 /** Calling APIs */

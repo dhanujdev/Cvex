@@ -1,0 +1,242 @@
+# Technical Specification: "Mini-Overleaf" LaTeX Compiler for ChatGPT
+
+This document provides a complete technical guide to building a **LaTeX Editor & Compiler** (a "Mini-Overleaf" clone) that runs directly inside ChatGPT using the **Model Context Protocol (MCP)**.
+
+## 1. Concept Overview
+
+The application is a split-screen "Canvas App" (Widget) that allows users to:
+1.  **Write LaTeX code** in a syntax-highlighted editor (Left Pane).
+2.  **Compile** the code to PDF using a local LaTeX distribution.
+3.  **Preview** the rendered PDF in real-time (Right Pane).
+4.  **Download** the final PDF.
+
+**Architecture**:
+*   **Frontend (Widget)**: Next.js + React. Runs in ChatGPT's iframe.
+*   **Backend (MCP Server)**: Local Node.js server. Exposes a `compile_latex` tool that delegates to the system's `pdflatex` command.
+
+## 2. Technology Stack
+
+*   **Framework**: Next.js 15 (App Router)
+*   **Styling**: Tailwind CSS
+*   **Editor**: `codemirror` (or `@monaco-editor/react`) for LaTeX syntax highlighting.
+*   **PDF Viewer**: `react-pdf` or native `<embed>`/`<iframe>`.
+*   **Compiler Engine**: `TexLive` (specifically `pdflatex` installed on the host machine).
+*   **MCP SDK**: `@modelcontextprotocol/sdk`.
+
+## 3. High-Level Data Flow
+
+1.  **User** types `\documentclass{article}...` in the Widget.
+2.  **Widget** calls `window.openai.callTool("compile_latex", { code })`.
+3.  **MCP Server** receives the code.
+    *   Writes code to a temporary `.tex` file.
+    *   Spawns `pdflatex` process.
+    *   Reads the generated [.pdf](file:///Users/dhanujgumpella/Desktop/ChatGPT%20_Apps/POC/POC_APP.pdf).
+    *   Converts PDF to a Data URI (`data:application/pdf;base64,...`) OR saves it to a public folder.
+4.  **MCP Server** returns the PDF URL/Data to the Widget.
+5.  **Widget** updates the Preview pane with the new PDF.
+
+## 4. Step-by-Step Implementation Guide
+
+### Step 1: Project Scaffolding
+Start with the official ChatGPT MCP Next.js starter to handle the iframe sandboxing and specialized headers.
+
+```bash
+npx create-next-app@latest latex-compiler --typescript --tailwind
+# Install MCP and UI dependencies
+npm install @modelcontextprotocol/sdk mcp-handler react-split @uiw/react-codemirror @codemirror/lang-lezer
+npm install uuid fs-extra
+npm install -D @types/uuid @types/fs-extra
+```
+
+### Step 2: The MCP Backend (Compiler Tool)
+This is the core engine. You need to register a tool that takes LaTeX source and returns a PDF.
+
+**File:** `app/mcp/route.ts`
+*(Conceptual Implementation)*
+```typescript
+import { createMcpHandler } from "mcp-handler";
+import { z } from "zod";
+import { exec } from "child_process";
+import fs from "fs-extra";
+import path from "path";
+import { v4 as uuidv4 } from "uuid";
+
+const WORK_DIR = path.join(process.cwd(), "public", "builds");
+fs.ensureDirSync(WORK_DIR);
+
+const handler = createMcpHandler(async (server) => {
+  // Tool: Compile LaTeX
+  server.registerTool(
+    "compile_latex",
+    {
+      title: "Compile LaTeX",
+      description: "Compiles LaTeX source code to PDF",
+      inputSchema: { code: z.string() },
+    },
+    async ({ code }) => {
+      const id = uuidv4();
+      const jobDir = path.join(WORK_DIR, id);
+      await fs.ensureDir(jobDir);
+      
+      const texFile = path.join(jobDir, "main.tex");
+      await fs.writeFile(texFile, code);
+
+      // Execute pdflatex
+      // NOTE: Ensure 'pdflatex' is in your server's PATH
+      return new Promise((resolve) => {
+        exec(
+          `pdflatex -interaction=nonstopmode -output-directory=${jobDir} ${texFile}`,
+          async (error, stdout, stderr) => {
+            const pdfPath = path.join(jobDir, "main.pdf");
+            if (await fs.pathExists(pdfPath)) {
+               // SUCCESS: Return the public URL for the PDF
+               // Ideally, use a relative path if served via Next.js public folder
+               const pdfUrl = `/builds/${id}/main.pdf`;
+               resolve({
+                 content: [{ type: "text", text: "Compilation successful" }],
+                 structuredContent: { status: "success", pdfUrl, logs: stdout }
+               });
+            } else {
+               // ERROR: Return logs
+               resolve({
+                 content: [{ type: "text", text: "Compilation failed" }],
+                 structuredContent: { status: "error", logs: stdout + "\n" + stderr }
+               });
+            }
+          }
+        );
+      });
+    }
+  );
+  
+  // Register the Widget Resource (similar to the starter)
+  // ...
+});
+```
+
+### Step 3: The Editor & Preview UI
+Create a split-screen interface using `react-split` and `codemirror`.
+
+**File:** `app/components/Editor.tsx`
+```typescript
+import CodeMirror from "@uiw/react-codemirror";
+import { StreamLanguage } from "@codemirror/language";
+import { stex } from "@codemirror/legacy-modes/mode/stex";
+
+export function Editor({ code, onChange }) {
+  return (
+    <CodeMirror
+      value={code}
+      height="100%"
+      extensions={[StreamLanguage.define(stex)]}
+      onChange={onChange}
+      theme="dark" // Matches the screenshot
+    />
+  );
+}
+```
+
+**File:** `app/page.tsx`
+```typescript
+"use client";
+import Split from "react-split";
+import { Editor } from "./components/Editor";
+import { useState, useCallback } from "react";
+import { useCallTool } from "./hooks/use-call-tool"; // Custom hook calling window.openai.callTool
+
+export default function Page() {
+  const [code, setCode] = useState("\\documentclass{article}...");
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [logs, setLogs] = useState("");
+  
+  const { callTool, isPending } = useCallTool();
+
+  const handleCompile = async () => {
+    const result = await callTool("compile_latex", { code });
+    if (result.structuredContent.status === "success") {
+      setPdfUrl(result.structuredContent.pdfUrl);
+    } else {
+      setLogs(result.structuredContent.logs);
+    }
+  };
+
+  return (
+    <div className="h-screen flex flex-col bg-gray-900 text-white">
+      <header className="h-12 border-b border-gray-700 flex items-center justify-between px-4">
+        <span className="font-bold">Overleaf Mini</span>
+        <button 
+           onClick={handleCompile}
+           className="bg-blue-600 px-4 py-1 rounded hover:bg-blue-500"
+        >
+          {isPending ? "Compiling..." : "Recompile"}
+        </button>
+      </header>
+      
+      <Split className="flex-1 flex" sizes={[50, 50]} minSize={100}>
+        <div className="h-full overflow-hidden">
+           <Editor code={code} onChange={setCode} />
+        </div>
+        <div className="h-full bg-white text-black">
+           {pdfUrl ? (
+             <iframe src={pdfUrl} className="w-full h-full" />
+           ) : (
+             <pre className="p-4 text-xs font-mono text-red-500">{logs}</pre>
+           )}
+        </div>
+      </Split>
+    </div>
+  );
+}
+```
+
+### Step 4: System Requirements & Latex Setup
+Since this relies on `pdflatex`, the host machine running the MCP server must have a TeX distribution installed.
+*   **macOS**: Install MacTeX (`brew install --cask mactex-no-gui`).
+*   **Windows**: Install MiKTeX or TeX Live.
+*   **Linux**: `sudo apt-get install texlive-latex-base`.
+
+### Step 5: Network Exposure (Critical)
+For ChatGPT to access your local MCP server, you must expose it to the internet via a secure tunnel.
+
+1.  **Install ngrok**: `brew install ngrok/ngrok/ngrok`
+2.  **Start Tunnel**: Run `ngrok http 3000` (assuming your Next.js app runs on port 3000).
+3.  **Update Configuration**:
+    *   Copy the HTTPS URL generated by ngrok (e.g., `https://random-id.ngrok-free.app`).
+    *   Set this as your `NEXT_PUBLIC_BASE_URL` or equivalent in your app so [next.config.ts](file:///Users/dhanujgumpella/Desktop/ChatGPT%20_Apps/POC/chatgpt-apps-sdk-nextjs-starter/next.config.ts) can use it for `assetPrefix`. This is **crucial** for assets to load inside the ChatGPT iframe.
+
+### Step 6: ChatGPT Configuration
+1.  Open the **ChatGPT Desktop App** (or Web if getting early access to MCP features).
+2.  Navigate to your MCP settings or "Developer Tools".
+3.  Add a new server with the URL from Step 5: `https://random-id.ngrok-free.app/mcp`.
+4.  Verify the connection is successful and the "Compile LaTeX" tool appears.
+
+## 5. Critical Implementation Details (Do Not Miss)
+
+### 1. [next.config.ts](file:///Users/dhanujgumpella/Desktop/ChatGPT%20_Apps/POC/chatgpt-apps-sdk-nextjs-starter/next.config.ts) Asset Prefixing
+You MUST set the `assetPrefix` to your public URL (the ngrok URL) when running in production/tunnel mode. If you don't, the iframe will try to load `/_next/static/...` from `chatgpt.com` and fail 404.
+
+```typescript
+// next.config.ts
+const nextConfig: NextConfig = {
+  assetPrefix: process.env.NEXT_PUBLIC_BASE_URL || undefined, // e.g. "https://your-ngrok.app"
+};
+```
+
+### 2. Middleware CORS
+Your `/mcp` route requires aggressive CORS implementation because ChatGPT fetches it from a browser environment.
+*   **Allowed Origins**: `*` (or specifically `https://chatgpt.com`)
+*   **Allowed Methods**: `GET, POST, OPTIONS`
+*   **Allowed Headers**: `*`
+
+## 6. Security Considerations
+*   **Command Injection**: Sanitize input strictly or run `pdflatex` in a constrained container if creating a multi-tenant service.
+*   **File Access**: Ensure the tool can only write to the designated `builds/` directory.
+
+## 7. Verification Checklist
+- [ ] Install MacTeX on local machine.
+- [ ] Start Next.js (`npm run dev`) and ngrok (`ngrok http 3000`).
+- [ ] Update `assetPrefix` config with ngrok URL.
+- [ ] Verify `/mcp` endpoint returns JSON in browser.
+- [ ] Connect ChatGPT to the ngrok URL.
+- [ ] Type `\documentclass{article}\begin{document}Hello world\end{document}` in the ChatGPT input.
+- [ ] Click "Recompile" and verify PDF appears.

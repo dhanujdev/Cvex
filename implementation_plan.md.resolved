@@ -1,0 +1,74 @@
+# design Doc: LaTeX Resume Compiler & Editor
+
+## Goal
+Build an "Overleaf-lite" integrated into ChatGPT.
+1.  **Store** a Master Resume (LaTeX).
+2.  **Edit** it dynamically based on JDs using ChatGPT.
+3.  **Compile & Preview** in real-time within the ChatGPT widget.
+4.  **Download** the final PDF.
+
+## User Flow
+1.  User: "Here is a JD [Paste JD]. Tailor my resume for this."
+2.  ChatGPT (Tool): Calls `get_master_resume()`.
+3.  System (DB): Returns the raw LaTeX string.
+4.  ChatGPT: Analyzes JD + Resume, generates *new* LaTeX code.
+5.  ChatGPT (Tool): Calls `create_resume_workspace(latex_code)`.
+6.  System (UI): Renders a Widget.
+    *   **Left**: Monaco Editor containing the new LaTeX.
+    *   **Right**: PDF Preview (Loading...).
+7.  System (Background): Auto-compiles the LaTeX to PDF.
+8.  User: Tweaks the LaTeX in the editor.
+9.  System: Re-compiles on save/debounce. Updates Preview.
+10. User: Clicks "Download PDF".
+
+## Tech Stack Recommendations
+
+### 1. Database (The Storage)
+*   **Technology**: **SQLite** (via **Prisma ORM**).
+*   **Why**: Zero-conf, works locally, perfect for a single-user app. Easily upgradeable to Postgres later.
+*   **Schema**:
+    ```prisma
+    model Resume {
+      id        String   @id @default(cuid())
+      name      String   // e.g. "Master Resume"
+      content   String   // The LaTeX code
+      isMaster  Boolean  @default(false)
+      updatedAt DateTime @updatedAt
+    }
+    ```
+
+### 2. The Editor (Frontend)
+*   **Technology**: **`@monaco-editor/react`**.
+*   **Why**: It's the engine behind VS Code. Best-in-class syntax highlighting and editing experience.
+*   **Feature**: Enable LaTeX syntax highlighting.
+
+### 3. LaTeX Compilation (The Engine)
+*   **Strategy**: **Local `pdflatex`**.
+*   **Why**: You have `pdflatex` installed (verified). This keeps data local and enables fast, private compilation without external dependencies or Docker overhead.
+*   **Implementation**: A Node.js `child_process` spawns `pdflatex` to compile the temporary `.tex` files. Only the generated PDF is served to the frontend.
+
+### 4. The Bridge (MCP)
+*   **Tools needed**:
+    *   `save_master_resume(content: string)`: To initially set up your master.
+    *   `get_master_resume()`: To give context to ChatGPT.
+    *   `render_workspace(initial_content: string)`: To show the UI.
+
+## Implementation Steps
+
+### Phase 1: Database Setup
+1.  Install Prisma & SQLite.
+2.  Define Schema.
+3.  Create Seed script (optional) to add a dummy Master Resume.
+
+### Phase 2: The Compilation API
+1.  Create a Next.js API route `/api/compile`.
+2.  It accepts LaTeX string -> Sends to Compiler Service -> Returns PDF Stream.
+
+### Phase 3: The UI (The Widget)
+1.  Create `app/editor/page.tsx`.
+2.  Integrate Monaco Editor (Left).
+3.  Integrate PDF Viewer (`<iframe src="/api/compile?..." />`) (Right).
+
+### Phase 4: MCP Integration
+1.  Update [route.ts](file:///Users/dhanujgumpella/Code/Cvex/app/mcp/route.ts).
+2.  Add the tools to connect the DB and the UI.

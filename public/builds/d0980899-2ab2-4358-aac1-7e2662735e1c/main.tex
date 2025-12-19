@@ -1,0 +1,91 @@
+\documentclass[11pt, a4paper]{article}
+
+% ---------- Packages ----------
+\usepackage[margin=0.5in]{geometry}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{fontawesome5}
+\usepackage{setspace}
+
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setstretch{0.95}
+
+% ---------- Section formatting ----------
+\titleformat{\section}
+  {\large\bfseries\color{black}}
+  {}{0em}{}[\titlerule]
+
+\titlespacing*{\section}{0pt}{6pt}{4pt}
+\setlist[itemize]{leftmargin=1.2em, itemsep=2pt, topsep=2pt}
+
+% ---------- Document ----------
+\begin{document}
+
+% ---------- Header ----------
+\begin{center}
+    {\Huge \textbf{Dhanuj}} \\[-2pt]
+    \textcolor{gray}{Senior AI Engineer (LLM/RAG) — LangChain/LangGraph • Azure OpenAI • Python/TypeScript} \\[4pt]
+    \faEnvelope\ \href{mailto:dhanujsportfolio@gmail.com}{dhanujsportfolio@gmail.com}
+    \quad
+    \faPhone\ 551-253-8297
+    \quad
+    \faMapMarker*\ Brooklyn, NY \\[2pt]
+    \faLinkedin\ \href{https://www.linkedin.com/in/dhanujdev}{linkedin.com/in/dhanujdev}
+    \quad
+    \faGithub\ \href{https://github.com/dhanujdev}{github.com/dhanujdev}
+\end{center}
+
+% ---------- Summary ----------
+\section*{Summary}
+AI/Platform engineer with \textbf{3+ years} building \textbf{production LLM and retrieval systems} end-to-end: \textbf{LangChain/LangGraph}-orchestrated RAG pipelines, \textbf{Python/FastAPI} services, and developer-facing tooling in \textbf{React/TypeScript}. Proven delivery of \textbf{cloud-native} AI platforms on \textbf{Azure} (AKS, Databricks, Azure AI Search, Azure OpenAI), with strong emphasis on \textbf{reliability, monitoring, evaluation/guardrails, and secure delivery}.
+
+% ---------- Skills ----------
+\section*{Technical Skills}
+\begin{itemize}
+  \item \textbf{LLM \& RAG:} LangChain, LangGraph, Azure OpenAI (GPT-4), prompt/tooling patterns, embeddings, retrieval, guardrails/evals
+  \item \textbf{Backend:} Python, FastAPI, REST APIs, async processing, background jobs, OAuth2/JWT
+  \item \textbf{Data \& Search:} PostgreSQL, SQL tuning, pgvector, Azure AI Search, Supabase
+  \item \textbf{Cloud \& MLOps:} Azure (AKS, ML Studio, Databricks), Docker, CI/CD, IaC basics
+  \item \textbf{Frontend:} React, Next.js, TypeScript, JavaScript, internal tools/dashboards
+  \item \textbf{Quality \& Ops:} unit tests, code reviews, AppDynamics/telemetry, performance optimization, security-first practices
+\end{itemize}
+
+% ---------- Experience ----------
+\section*{Experience}
+
+\textbf{NYC Department of Social Services} \hfill \textit{New York, NY} \\
+\textbf{Software Engineer — AI Platforms} \hfill \textit{Jan 2023 – Present}
+\begin{itemize}
+  \item Built and operated AI-enabled services supporting \textbf{8M+ NYC residents}, partnering with stakeholders to translate ambiguous needs into shipped, measurable outcomes.
+  \item Led modernization across \textbf{Azure ML, Databricks, AKS, IIS, and Active Directory}, sustaining \textbf{99.9\% uptime} while serving \textbf{100K+ daily requests}.
+  \item Delivered a production \textbf{RAG service} using \textbf{LangChain/LangGraph} with \textbf{Azure AI Search + Azure OpenAI (GPT-4)}, reducing knowledge lookup latency by \textbf{60\%} and saving \textbf{500+ hours/month} for internal teams.
+  \item Implemented safety and quality controls (prompt templates, retrieval constraints, and lightweight evaluation checks) and integrated telemetry to track answer quality and failures in production.
+  \item Diagnosed and fixed performance bottlenecks using \textbf{AppDynamics} and custom metrics, improving peak response times by \textbf{40\%}.
+\end{itemize}
+
+\textbf{Go Offer Hyperlocal Pvt Ltd} \hfill \textit{India} \\
+\textbf{Software Engineer} \hfill \textit{Jul 2018 – Jul 2021}
+\begin{itemize}
+  \item Built a \textbf{multi-tenant SaaS} with \textbf{React/Next.js} and \textbf{Python/Node.js} services on \textbf{PostgreSQL}, focusing on maintainability and scale.
+  \item Designed and scaled \textbf{REST APIs} for real-time inventory sync across \textbf{50K+ SKUs} with \textbf{99.9\% data consistency}.
+  \item Implemented ML-assisted product categorization (CV + LLM APIs), classifying \textbf{1,500+ products} with \textbf{95\% accuracy}.
+\end{itemize}
+
+% ---------- Projects ----------
+\section*{Selected Projects}
+\textbf{AI Resume Tailoring SaaS} — \href{https://github.com/dhanujdev/AI-Powered-Resume-Tailor}{GitHub} \\
+RAG-backed product that indexes professional data in a \textbf{Supabase vector DB} and generates tailored bullets; includes a Chrome extension that parses job descriptions and speeds customization from \textbf{30 min → \(\sim\)2 min}.
+
+\vspace{4pt}
+\textbf{Legacy Code Documentation Generator} — \href{https://github.com/dhanujdev/codedocgen-gemini}{GitHub} \\
+Developer tool that analyzes large Java codebases (100K+ LOC) to generate UML/API docs and security reports; packaged with Docker and TLS.
+
+% ---------- Education ----------
+\section*{Education}
+\textbf{University of North Texas} — M.S. Computer Science \hfill \textit{Dec 2022}
+
+\end{document}

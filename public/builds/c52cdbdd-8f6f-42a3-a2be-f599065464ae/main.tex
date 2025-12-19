@@ -1,0 +1,93 @@
+\documentclass[11pt, a4paper]{article}
+
+% ---------- Packages ----------
+\usepackage[margin=0.5in]{geometry}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{fontawesome5}
+\usepackage{setspace}
+
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setstretch{0.95}
+
+% ---------- Section formatting ----------
+\titleformat{\section}
+  {\large\bfseries\color{black}}
+  {}{0em}{}[\titlerule]
+
+\titlespacing*{\section}{0pt}{6pt}{4pt}
+\setlist[itemize]{leftmargin=1.2em, itemsep=2pt, topsep=2pt}
+
+% ---------- Document ----------
+\begin{document}
+
+% ---------- Header ----------
+\begin{center}
+    {\Huge \textbf{Dhanuj Gumpella}} \\[-2pt]
+    \textcolor{gray}{AI Infrastructure \& Platform Administrator — Azure • AKS • Identity \& Operations • Reliability} \\[4pt]
+    \faEnvelope\ \href{mailto:dhanujsportfolio@gmail.com}{dhanujsportfolio@gmail.com}
+    \quad
+    \faPhone\ 551-253-8297
+    \quad
+    \faMapMarker*\ Brooklyn, NY \\[2pt]
+    \faLinkedin\ \href{https://www.linkedin.com/in/dhanujdev}{linkedin.com/in/dhanujdev}
+    \quad
+    \faGithub\ \href{https://github.com/dhanujdev}{github.com/dhanujdev}
+\end{center}
+
+% ---------- Summary ----------
+\section*{Summary}
+Infrastructure-focused engineer with \textbf{3+ years} supporting \textbf{cloud and enterprise environments} for AI-enabled services: operating \textbf{Azure + AKS} workloads, \textbf{identity/access} integrations (\textbf{Active Directory}), and \textbf{high-availability} platforms with strong \textbf{monitoring, incident response, performance tuning, and secure delivery}. Experience running production systems serving \textbf{100K+ daily requests} and maintaining \textbf{99.9\% uptime} for mission-critical public services.
+
+% ---------- Skills ----------
+\section*{Technical Skills}
+\begin{itemize}
+  \item \textbf{Cloud \& Containers:} Azure, AKS, Docker, containerized deployments, rollout/rollback strategies
+  \item \textbf{Systems \& Identity:} Windows Server/IIS, Active Directory, authentication/authorization (OAuth2/JWT concepts)
+  \item \textbf{Reliability \& Monitoring:} AppDynamics, telemetry/metrics/logging, SLO-style uptime ownership, troubleshooting
+  \item \textbf{Automation \& CI/CD:} Python scripting, Git workflows, CI/CD pipelines, release management
+  \item \textbf{Data \& Search:} PostgreSQL, SQL tuning, Azure AI Search; vector search concepts (pgvector/Supabase)
+  \item \textbf{AI Platform Ops:} Azure OpenAI + retrieval services (LangChain/LangGraph) with guardrails/evaluation checks
+  \item \textbf{IaC (basic):} Infrastructure-as-Code fundamentals (Terraform concepts)
+\end{itemize}
+
+% ---------- Experience ----------
+\section*{Experience}
+
+\textbf{NYC Department of Social Services} \hfill \textit{New York, NY} \\
+\textbf{Software Engineer — AI Platforms / Infrastructure Operations} \hfill \textit{Jan 2023 – Present}
+\begin{itemize}
+  \item Operate and support Azure-hosted AI services used by teams serving \textbf{8M+ NYC residents}; translate operational requirements into stable, secure platform changes.
+  \item Administer and modernize production environments across \textbf{Azure ML, Databricks, AKS, IIS, and Active Directory}; maintained \textbf{99.9\% uptime} while supporting \textbf{100K+ daily requests}.
+  \item Own deployment and runtime reliability for containerized services on \textbf{AKS}: configuration management, environment hardening, and safe release practices (rollbacks, smoke checks).
+  \item Implement observability and performance workflows using \textbf{AppDynamics} and custom metrics; reduced peak response times by \textbf{40\%} through bottleneck analysis and remediation.
+  \item Delivered and operated a production \textbf{retrieval service} (Azure AI Search + Azure OpenAI) for internal knowledge access; improved lookup latency by \textbf{60\%} and saved \textbf{500+ hours/month}.
+  \item Integrated quality \& safety controls (prompt templates, retrieval constraints, lightweight evaluation checks) and alerting to reduce failures and improve auditability.
+\end{itemize}
+
+\textbf{Go Offer Hyperlocal Pvt Ltd} \hfill \textit{India} \\
+\textbf{Software Engineer (SaaS Platform)} \hfill \textit{Jul 2018 – Jul 2021}
+\begin{itemize}
+  \item Built and supported a \textbf{multi-tenant SaaS} with \textbf{React/Next.js} and backend services on \textbf{PostgreSQL}; focused on operability, stability, and scalability.
+  \item Designed and maintained \textbf{REST APIs} for real-time inventory sync across \textbf{50K+ SKUs} with \textbf{99.9\% data consistency}; improved API robustness via validation and error handling.
+  \item Automated workflows and troubleshooting scripts in \textbf{Python/Node.js} to reduce manual support effort and improve release confidence.
+\end{itemize}
+
+% ---------- Projects ----------
+\section*{Selected Projects}
+\textbf{AI Resume Tailoring SaaS} — \href{https://github.com/dhanujdev/AI-Powered-Resume-Tailor}{GitHub} \\
+RAG-backed product that indexes professional data in a \textbf{Supabase vector DB} and generates tailored bullets; includes a Chrome extension that parses job descriptions and speeds customization from \textbf{30 min → \(\sim\)2 min}.
+
+\vspace{4pt}
+\textbf{Legacy Code Documentation Generator} — \href{https://github.com/dhanujdev/codedocgen-gemini}{GitHub} \\
+Tool that analyzes large Java codebases (100K+ LOC) to generate documentation and reports; packaged with Docker and TLS.
+
+% ---------- Education ----------
+\section*{Education}
+\textbf{University of North Texas} — M.S. Computer Science \hfill \textit{Dec 2022}
+
+\end{document}
