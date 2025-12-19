@@ -1,4 +1,77 @@
-# ChatGPT Apps SDK Next.js Starter
+# Cvex: AI Resume Compiler 📄✨
+
+A **local-first** LaTeX resume editor integrated directly into ChatGPT.
+It allows you to maintain a "Master Resume" in LaTeX, edit it dynamically using ChatGPT's reasoning, and compile/preview real PDF results instantly inside the chat interface.
+
+## Features
+
+- ⚡️ **Real-time Compilation**: Compiles LaTeX to PDF locally using `pdflatex`.
+- 👁️ **Live Preview**: Split-pane editor with `react-pdf` rendering.
+- 🤖 **AI-Assisted**: Use ChatGPT to tailor your resume content while keeping the LaTeX formatting perfect.
+- 🔒 **Local & Private**: All data and compilation happen on your machine.
+- 💾 **Native Download**: Download the final PDF directly from the widget.
+
+## Tech Stack
+
+- **Framework**: Next.js 15 (App Router)
+- **Database**: SQLite + Prisma
+- **Editor**: Monaco Editor (`@monaco-editor/react`)
+- **PDF Engine**: `pdflatex` (Backend) + `react-pdf` (Frontend)
+- **Integration**: Model Context Protocol (MCP) compatible with ChatGPT
+
+## Setup Guide
+
+### Prerequisites
+1.  **Node.js** (v18+)
+2.  **LaTeX Installed**: You need `pdflatex` in your system PATH.
+    - *Mac*: `brew install mactex` (or BasicTeX)
+    - *Windows*: MiKTeX or TeX Live
+    - *Linux*: `sudo apt install texlive-latex-base`
+
+### Installation
+
+1.  **Clone & Install**:
+    ```bash
+    git clone https://github.com/dhanujdev/Cvex.git
+    cd Cvex
+    pnpm install
+    ```
+
+2.  **Database Setup**:
+    ```bash
+    npx prisma migrate dev --name init
+    ```
+
+3.  **Start Ngrok** (Required for ChatGPT connection):
+    ```bash
+    ngrok http 3000
+    ```
+    *Copy the forwarding URL (e.g., `https://xxxx.ngrok-free.dev`)*
+
+4.  **Environment Variables**:
+    Create `.env` file:
+    ```bash
+    NEXT_PUBLIC_BASE_URL=https://your-ngrok-url.ngrok-free.dev
+    ```
+
+5.  **Run Development Server**:
+    ```bash
+    pnpm dev
+    ```
+
+## Connecting to ChatGPT
+
+1.  Go to **ChatGPT Settings** -> **Connected Apps** -> **Develop private app**.
+2.  Enter your ngrok URL with the `/mcp` endpoint:
+    `https://your-ngrok-url.ngrok-free.dev/mcp`
+3.  Start chatting!
+    > "Help me update my resume for a Software Engineer role at Google..."
+
+## Troubleshooting
+
+- **PDF Preview Issues**: Ensure `ngrok-skip-browser-warning` is handled (built-in).
+- **"Invalid PDF"**: Check if `pdflatex` is installed and accessible via command line.
+- **Worker Errors**: We use `unpkg` for the PDF worker to avoid local bundling conflicts.
 
 A minimal Next.js application demonstrating how to build an [OpenAI Apps SDK](https://developers.openai.com/apps-sdk) compatible MCP server with widget rendering in ChatGPT.
 

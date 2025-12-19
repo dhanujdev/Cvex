@@ -110,6 +110,22 @@ export default function EditorPage() {
                     >
                         {isPending ? "Compiling..." : "Recompile"}
                     </button>
+                    {pdfUrl && (
+                        <button
+                            onClick={() => {
+                                // Ensure absolute URL for fetch in iframe
+                                const baseUrl = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "") || "";
+                                // if pdfUrl is already absolute, use it; otherwise prepend base
+                                const downloadUrl = pdfUrl.startsWith("http") ? pdfUrl : `${baseUrl}${pdfUrl}`;
+
+                                console.log("Opening PDF in new tab:", downloadUrl);
+                                window.open(downloadUrl, "_blank");
+                            }}
+                            className="bg-slate-700 hover:bg-slate-600 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors border border-slate-600"
+                        >
+                            Open PDF
+                        </button>
+                    )}
                 </div>
             </header>
 
